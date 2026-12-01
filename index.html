@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Generate QR Codes</title>
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#000;--bd:#000;--btn:#000;--btnfg:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{color-scheme:light}
+body{margin:0;padding:10px;font-family:Arial,sans-serif;background:var(--bg);color:var(--fg)}
+button{font:bold 16px Arial;background:var(--btn);color:var(--btnfg);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+.green{background:#16a34a;color:#fff;font-size:20px}.red{background:#dc2626;color:#fff}
+.bar{display:flex;gap:10px;justify-content:center;margin:25px 0;flex-wrap:wrap}
+.bar input{width:min(70%,900px);font-size:18px;padding:12px;border:2px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:28px 22px;padding:10px 20px}
+.cell{text-align:center}
+.card{border:2px solid var(--bd);padding:18px 22px;text-align:left;line-height:1.55;font-size:19px;white-space:pre-wrap;min-height:120px}
+.card b{display:inline-block}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.center{text-align:center}.center .card{display:inline-block;margin:30px 0}
+form{max-width:420px;margin:20px auto;display:grid;gap:10px}
+label{font-weight:bold}form input{font-size:17px;padding:8px;border:2px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--fg)}
+#qr{display:inline-block;padding:10px;background:#fff;margin-top:20px}
+.hide{display:none}
+</style></head><body>
+<div id="list">
+ <button class="green" id="dl">Download Excel Sheet</button> <button class="green" id="add">+ Add</button>
+ <div class="bar"><input id="q" placeholder="Search by Serial No"><button id="s">🔍</button></div>
+ <div class="grid" id="grid"></div>
+</div>
+<div id="detail" class="center hide">
+ <button id="back1">Go Back</button><br><div class="card" id="dcard"></div><br>
+ <button id="gen">Generate QR Code</button><br><div id="qr"></div><br><small>QR opens this link: <input id="base" size="44"></small>
+</div>
+<div id="formv" class="hide">
+ <div class="center"><button id="back2">Go Back</button></div>
+ <form id="f"></form>
+</div>
+<script>
+const L=["CYLINDER SIZE","PART NO","SERIAL NO","GAS MIX %","BATCH NO","VALVE SERIAL NO","FILL WEIGHT","QA CHECK"];
+let data=[["67L", "71104007", "TJ26A0595050", "CO2", "", "05218360", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595179", "CO2", "", "05218242", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595049", "CO2", "", "05218308", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595104", "CO2", "", "05218366", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595099", "CO2", "", "05218335", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595091", "CO2", "", "05218383", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595067", "CO2", "", "05218316", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595095", "CO2", "", "05218318", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595083", "CO2", "", "05218223", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595152", "CO2", "", "05218338", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595011", "CO2", "", "05218365", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595035", "CO2", "", "05218384", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595107", "CO2", "", "05218386", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595001", "CO2", "", "05218254", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595098", "CO2", "", "05218385", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595179", "CO2", "", "05218347", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595112", "CO2", "", "05218247", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595042", "CO2", "", "05218248", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595024", "CO2", "", "05218309", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595036", "CO2", "", "05218212", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595014", "CO2", "", "05218344", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595021", "CO2", "", "05218363", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595079", "CO2", "", "05218359", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595074", "CO2", "", "05218221", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595115", "CO2", "", "05218351", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595069", "CO2", "", "05218354", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595046", "CO2", "", "05218345", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595177", "CO2", "", "05218224", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595172", "CO2", "", "05218264", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595170", "CO2", "", "05218225", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595110", "CO2", "", "05218349", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595123", "CO2", "", "05218350", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595054", "CO2", "", "05218337", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595090", "CO2", "", "05218342", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595031", "CO2", "", "05218302", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595065", "CO2", "", "05218220", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595022", "CO2", "", "05218240", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595163", "CO2", "", "05218374", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595002", "CO2", "", "05218380", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595017", "CO2", "", "05218314", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595019", "CO2", "", "05218222", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595084", "CO2", "", "05218356", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595106", "CO2", "", "05218329", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595081", "CO2", "", "05218237", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595070", "CO2", "", "05218364", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595015", "CO2", "", "05218379", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595006", "CO2", "", "05218317", "45.0 kg", "OK"], ["67L", "71104007", "2TJ26k595077", "CO2", "", "05218357", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595026", "CO2", "", "05218376", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595012", "CO2", "", "05218325", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595068", "CO2", "", "05218355", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595016", "CO2", "", "05218377", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595055", "CO2", "", "05218371", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595041", "CO2", "", "05218253", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595061", "CO2", "", "05218362", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595063", "CO2", "", "05218361", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595007", "CO2", "", "05218295", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595029", "CO2", "", "05218238", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595037", "CO2", "", "05218358", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595023", "CO2", "", "05218320", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595139", "CO2", "", "05218328", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595121", "CO2", "", "05218304", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595075", "CO2", "", "05218330", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595085", "CO2", "", "05218369", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595156", "CO2", "", "05218341", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595190", "CO2", "", "05218303", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595062", "CO2", "", "05218294", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595009", "CO2", "", "05218323", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595113", "CO2", "", "05218370", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595013", "CO2", "", "05218312", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595194", "CO2", "", "05218346", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595005", "CO2", "", "05218340", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595045", "CO2", "", "05218326", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595020", "CO2", "", "05218307", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595178", "CO2", "", "05218310", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595066", "CO2", "", "05218298", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595139", "CO2", "", "05218343", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595148", "CO2", "", "05218214", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595048", "CO2", "", "05218348", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595116", "CO2", "", "05218387", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595018", "CO2", "", "05218297", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595149", "CO2", "", "05218336", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595038", "CO2", "", "05218352", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595053", "CO2", "", "05218321", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595008", "CO2", "", "05218315", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595151", "CO2", "", "05218382", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595164", "CO2", "", "05218226", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595101", "CO2", "", "19190110", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595060", "CO2", "", "05218333", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595126", "CO2", "", "05218211", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595002", "CO2", "", "05218301", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595193", "CO2", "", "05218339", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595096", "CO2", "", "05218368", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595189", "CO2", "", "05218375", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595101", "CO2", "", "05218332", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595197", "CO2", "", "05218373", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595119", "CO2", "", "05218213", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595159", "CO2", "", "19190127", "45.0 kg", "OK"], ["67L", "71104007", "2TJ26k595028", "CO2", "", "05218327", "45.0 kg", "OK"], ["67L", "71104007", "TJ26A0595185", "CO2", "", "05218378", "45.0 kg", "OK"]];
+try{const s=localStorage.getItem("qr_data");if(s)data=JSON.parse(s)}catch(e){}
+const save=()=>{try{localStorage.setItem("qr_data",JSON.stringify(data))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cardHtml=r=>L.map((l,i)=>`<b>${l}:</b> ${esc(r[i])}`).join("\n");
+const show=v=>{["list","detail","formv"].forEach(x=>$(x).classList.toggle("hide",x!==v))};
+function render(){
+ const q=$("q").value.trim().toLowerCase();
+ $("grid").innerHTML=data.map((r,i)=>({r,i})).filter(o=>o.r[2].toLowerCase().includes(q)).map(o=>
+ `<div class="cell"><div class="card">${cardHtml(o.r)}</div><div class="acts"><button data-v="${o.i}">view</button><button data-e="${o.i}">edit</button><button class="red" data-d="${o.i}">delete</button></div></div>`).join("");
+}
+$("grid").onclick=e=>{const t=e.target;
+ if(t.dataset.v!==undefined)view(+t.dataset.v);
+ if(t.dataset.e!==undefined)form(+t.dataset.e);
+ if(t.dataset.d!==undefined&&confirm("Delete this cylinder?")){data.splice(+t.dataset.d,1);save();render()}};
+let cur=0;
+let BASE=location.origin+location.pathname;
+try{BASE=localStorage.getItem("qr_base")||BASE}catch(e){}
+$("base").value=BASE;
+$("base").onchange=()=>{BASE=$("base").value.trim().replace(/#.*$/,"");try{localStorage.setItem("qr_base",BASE)}catch(e){}$("qr").innerHTML=""};
+function view(i,fromRoute){cur=i;$("dcard").innerHTML=cardHtml(data[i]);$("qr").innerHTML="";show("detail");scrollTo(0,0);if(!fromRoute){try{location.hash=data[i][2]}catch(e){}}}
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(!h){show("list");return}
+ const i=data.findIndex(r=>r[2].toLowerCase()===h.toLowerCase());
+ if(i<0){cur=-1;$("dcard").textContent="Serial not found: "+h;$("qr").innerHTML="";show("detail");return}
+ view(i,true)}
+addEventListener("hashchange",route);
+$("gen").onclick=()=>{if(cur<0)return;$("qr").innerHTML="";new QRCode($("qr"),{text:BASE.replace(/#.*$/,"")+"#"+data[cur][2],width:260,height:260})};
+function form(i){
+ const r=i===null?L.map((l,k)=>k==0?"67L":k==1?"71104007":k==3?"CO2":k==6?"45.0 kg":k==7?"OK":""):data[i];
+ $("f").innerHTML=L.map((l,k)=>`<label>${l}</label><input name="f${k}" value="${esc(r[k])}">`).join("")+`<button type="submit">${i===null?"Add":"Save"}</button>`;
+ $("f").onsubmit=e=>{e.preventDefault();const n=L.map((l,k)=>$("f").elements["f"+k].value.trim());
+  if(!n[2]){alert("Serial No is required");return}
+  if(data.some((x,j)=>x[2]===n[2]&&j!==i)){alert("This Serial No already exists");return}
+  if(i===null)data.unshift(n);else data[i]=n;save();$("q").value="";render();show("list")};
+ show("formv");scrollTo(0,0)}
+$("add").onclick=()=>form(null);
+$("back1").onclick=$("back2").onclick=()=>{try{location.hash=""}catch(e){}show("list")};
+$("q").oninput=render;$("s").onclick=render;
+$("dl").onclick=()=>{const ws=XLSX.utils.aoa_to_sheet([L,...data]);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Cylinders");XLSX.writeFile(wb,"QR.xlsx")};
+render();route();
+</script></body></html>
